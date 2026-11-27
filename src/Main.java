@@ -1,8 +1,12 @@
 import com.google.gson.*;
+import java.io.*;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+
+// run: java -cp lib/gson-2.15.0.jar src/Main.java
 
 public void main() {
     HttpClient client = HttpClient.newHttpClient();
@@ -72,5 +76,20 @@ public void main() {
         }
         
     }
+    ArrayList<String> triggers = load();
+    IO.println(triggers.size());
+}
 
+public ArrayList<String> load() {
+    ArrayList<String> temp = new ArrayList<>();
+    String read = "";
+
+    try (BufferedReader br = new BufferedReader(new FileReader("triggers.txt"))) {
+        while ((read = br.readLine()) != null) {
+            temp.add(read);
+        }
+    } catch (IOException e) {
+        IO.println("CAUTION! TRIGGERS NOT LOADED!")
+    }
+    return temp;
 }
