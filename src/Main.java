@@ -89,7 +89,8 @@ public ArrayList<String> load() {
             temp.add(read);
         }
     } catch (IOException e) {
-        IO.println("CAUTION! TRIGGERS NOT LOADED!")
+        IO.println("CAUTION! triggers.txt not found");
+        System.exit(1);
     }
     return temp;
 }
