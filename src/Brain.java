@@ -6,10 +6,12 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.time.*;
+import java.time.format.DateTimeParseException;
+import java.util.regex.Pattern;
 
 // run: java -cp lib/gson-2.15.0.jar src/Main.java
 public class Brain {
-    public ArrayList<Item> Brain(String args[]) throws MenuException {
+    public ArrayList<Item> brain(String args[]) throws MenuException {
         if (args.length != 2) {
             throw new MenuException("Usage: java -cp lib/gson-2.15.0.jar src/Main.java [court] [date].");
         }
@@ -55,7 +57,7 @@ public class Brain {
 
         for (JsonElement m : meals) {  // for each meal
             JsonObject meal = m.getAsJsonObject();
-            String mealName = meal.get("Name").getAsString()
+            String mealName = meal.get("Name").getAsString();
             if (meal.get("Status").getAsString().equals("Closed")) {
                 IO.println(mealName + ": CLOSED");
                 continue;
@@ -78,12 +80,10 @@ public class Brain {
                             ingList =
                                 client.send(request1, HttpResponse.BodyHandlers.ofString());
                         } catch (Exception e) {
-                            IO.println("Unable to connect with API");
-                            return;
+                            throw new MenuException("Unable to connect with API");
                         }
                         if (ingList.statusCode() != 200) {
-                            IO.println("Status code: " + ingList.statusCode());
-                            return;
+                            throw new MenuException("Status code: " + ingList.statusCode());
                         }
                         
                         JsonObject list = JsonParser.parseString(ingList.body()).getAsJsonObject();
@@ -108,32 +108,32 @@ public class Brain {
                 }
             }
         }
+        return results;
     }
-}
+    public ArrayList<String> load() {
+        ArrayList<String> temp = new ArrayList<>();
+        String read = "";
 
-public ArrayList<String> load() {
-    ArrayList<String> temp = new ArrayList<>();
-    String read = "";
-
-    try (BufferedReader br = new BufferedReader(new FileReader("triggers.txt"))) {
-        while ((read = br.readLine()) != null) {
-            temp.add(read);
+        try (BufferedReader br = new BufferedReader(new FileReader("triggers.txt"))) {
+            while ((read = br.readLine()) != null) {
+                temp.add(read);
+            }
+        } catch (IOException e) {
+            IO.println("CAUTION! triggers.txt not found");
+            System.exit(1);
         }
-    } catch (IOException e) {
-        IO.println("CAUTION! triggers.txt not found");
-        System.exit(1);
+        return temp;
     }
-    return temp;
-}
 
-public ArrayList<String> identify(ArrayList<String> triggers, String ingredients) {
-    String ingLower = ingredients.toLowerCase();
-    ArrayList<String> identified = new ArrayList<>();
-    for (String t : triggers) {
-        Pattern p = Pattern.compile("\\b" + t);
-        if (p.matcher(ingLower).find()) {
-            identified.add(t);
+    public ArrayList<String> identify(ArrayList<String> triggers, String ingredients) {
+        String ingLower = ingredients.toLowerCase();
+        ArrayList<String> identified = new ArrayList<>();
+        for (String t : triggers) {
+            Pattern p = Pattern.compile("\\b" + t);
+            if (p.matcher(ingLower).find()) {
+                identified.add(t);
+            }
         }
+        return identified;
     }
-    return identified;
 }
