@@ -1,4 +1,4 @@
 *.class
 out/
-git rm 'docs/.$diagram.drawio.bkp'
-git rm 'docs/.$diagram.drawio.dtmp'
+*.bkp
+*.dtmp
