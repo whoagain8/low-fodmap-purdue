@@ -11,17 +11,13 @@ import java.util.regex.Pattern;
 
 // run: java -cp lib/gson-2.15.0.jar src/Main.java
 public class Brain {
-    public ArrayList<Item> brain(String args[]) throws MenuException {
-        if (args.length != 2) {
-            throw new MenuException("Usage: java -cp lib/gson-2.15.0.jar src/Main.java [court] [date].");
-        }
+    public ArrayList<Item> brain(String court, String date) throws MenuException {
+        court = court.substring(0, 1).toUpperCase() + court.substring(1).toLowerCase();
         try {
-            LocalDate.parse(args[1]);
+            LocalDate.parse(date);
         } catch (DateTimeParseException e) {
             throw new MenuException("Date not valid. Use YYYY-MM-DD.");
         }
-        String court = args[0].substring(0, 1).toUpperCase() + args[0].substring(1).toLowerCase();
-        String date = args[1];
 
         ArrayList<Item> results = new ArrayList<>();
         ArrayList<String> triggers = load();  // loading triggers
@@ -49,8 +45,6 @@ public class Brain {
         if (response.statusCode() != 200) {
             throw new MenuException("Status code: " + response.statusCode());
         }
-
-        IO.println(court + " " + date);
         
         JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
         JsonArray meals = root.getAsJsonArray("Meals");
