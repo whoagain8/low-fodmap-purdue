@@ -30,7 +30,6 @@ public void main(String args[]) {
             try {
                 result = b.brain(court.getText(), date.getText());
             } catch (MenuException me) {
-                area.setText("");
                 area.setText(me.getMessage());
             }
             
@@ -47,7 +46,7 @@ public void main(String args[]) {
         panel.add(court);
         panel.add(date);
         panel.add(check);
-        JFrame frame = new JFrame("Test Window");
+        JFrame frame = new JFrame("FODMAP Checker");
         frame.add(panel, BorderLayout.NORTH);
         frame.add(scroll, BorderLayout.CENTER);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

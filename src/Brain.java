@@ -12,6 +12,10 @@ import java.util.regex.Pattern;
 // run: java -cp lib/gson-2.15.0.jar src/Main.java
 public class Brain {
     public ArrayList<Item> brain(String court, String date) throws MenuException {
+        if (court.isBlank() || date.isBlank()) {
+            throw new MenuException("One or more fields are empty");
+        }
+        court = court.strip();
         court = court.substring(0, 1).toUpperCase() + court.substring(1).toLowerCase();
         try {
             LocalDate.parse(date);
