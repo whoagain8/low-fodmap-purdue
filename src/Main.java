@@ -41,6 +41,10 @@ public void main(String args[]) {
         return;
     }
 
+    if (response.statusCode() == 500) {
+        IO.println("You may have mistyped the court! Available courts: Earhart, Wiley, Ford, Hillenbrand, Windsor");
+    }
+
     if (response.statusCode() != 200) {
         IO.println("Status code: " + response.statusCode());
         return;
@@ -54,6 +58,7 @@ public void main(String args[]) {
     for (JsonElement m : meals) {  // for each meal
         JsonObject meal = m.getAsJsonObject();
         if (meal.get("Status").getAsString().equals("Closed")) {
+            IO.println(meal.get("Name").getAsString() + ": CLOSED");
             continue;
         } else {
             JsonArray stations = meal.getAsJsonArray("Stations");
