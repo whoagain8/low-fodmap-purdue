@@ -9,20 +9,19 @@ import java.time.*;
 
 // run: java -cp lib/gson-2.15.0.jar src/Main.java
 public class Brain {
-    public ArrayList<Item> Brain(String args[]) {
+    public ArrayList<Item> Brain(String args[]) throws MenuException {
         if (args.length != 2) {
-            IO.println("Usage: java -cp lib/gson-2.15.0.jar src/Main.java [court] [date]");
-            return;
+            throw new MenuException("Usage: java -cp lib/gson-2.15.0.jar src/Main.java [court] [date].");
         }
         try {
             LocalDate.parse(args[1]);
         } catch (DateTimeParseException e) {
-            IO.println("Date not valid. Use YYYY-MM-DD.");
-            return;
+            throw new MenuException("Date not valid. Use YYYY-MM-DD.");
         }
         String court = args[0].substring(0, 1).toUpperCase() + args[0].substring(1).toLowerCase();
         String date = args[1];
 
+        ArrayList<Item> results = new ArrayList<>();
         ArrayList<String> triggers = load();  // loading triggers
 
         HttpClient client = HttpClient.newHttpClient();
@@ -38,16 +37,15 @@ public class Brain {
                 client.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (Exception e) {
             IO.println("Unable to connect with API");
-            return;
+            throw new MenuException("Unable to connect with API");
         }
 
         if (response.statusCode() == 500) {
-            IO.println("You may have mistyped the court! Available courts: Earhart, Wiley, Ford, Hillenbrand, Windsor");
+            throw new MenuException("You may have mistyped the court! Available courts: Earhart, Wiley, Ford, Hillenbrand, Windsor");
         }
 
         if (response.statusCode() != 200) {
-            IO.println("Status code: " + response.statusCode());
-            return;
+            throw new MenuException("Status code: " + response.statusCode());
         }
 
         IO.println(court + " " + date);
@@ -57,8 +55,9 @@ public class Brain {
 
         for (JsonElement m : meals) {  // for each meal
             JsonObject meal = m.getAsJsonObject();
+            String mealName = meal.get("Name").getAsString()
             if (meal.get("Status").getAsString().equals("Closed")) {
-                IO.println(meal.get("Name").getAsString() + ": CLOSED");
+                IO.println(mealName + ": CLOSED");
                 continue;
             } else {
                 JsonArray stations = meal.getAsJsonArray("Stations");
@@ -89,19 +88,20 @@ public class Brain {
                         
                         JsonObject list = JsonParser.parseString(ingList.body()).getAsJsonObject();
                         if (list.get("Ingredients") == null) {
-                            if (identify(triggers, name).size() == 0) {
-                                IO.println(name + ": INGREDIENTS NOT KNOWN");
+                            ArrayList<String> temp = identify(triggers, name);
+                            if (temp.size() == 0) {
+                                results.add(new Item(mealName, name, "INGREDIENTS NOT KNOWN", temp));
                             } else {
-                                IO.println(name + ": NOT SAFE");
+                                results.add(new Item(mealName, name, "NOT SAFE", temp));
                             }
                             continue;
                         }
                         String ingredients = list.get("Ingredients").getAsString();
                         ArrayList<String> verdict = identify(triggers, ingredients);
                         if (verdict.size() > 0) {
-                            IO.println(String.format("%s: NOT SAFE -> %s", name, String.join(",", verdict)));
+                            results.add(new Item(mealName, name, "NOT SAFE", verdict));
                         } else {
-                            IO.println(name + ": SAFE");
+                            results.add(new Item(mealName, name, "SAFE", verdict));
                         }
 
                     }

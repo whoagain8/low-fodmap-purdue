@@ -10,5 +10,5 @@ import java.time.*;
 // run: java -cp lib/gson-2.15.0.jar src/Main.java
 
 public void main(String args[]) {
-    
+    IO.println(Brain(args));
 }
