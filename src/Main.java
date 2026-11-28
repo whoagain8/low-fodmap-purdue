@@ -34,11 +34,10 @@ public void main(String args[]) {
             }
             
             for (Item i : result) {
-                if (i.label().equals("SAFE") || i.label().equals("INGREDIENTS NOT KNOWN")) {
+                if (i.label().equals("SAFE") || i.label().equals("INGREDIENTS NOT KNOWN") || i.label().equals("CLOSED")) {
                     area.append(i.name() + ": " + i.label() + "\n");
                 } else {
                     area.append(i.name() + ": " + i.label() + " -> " + String.join(",", i.triggers()) + "\n");
-
                 }
             }
         });
