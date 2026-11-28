@@ -9,6 +9,8 @@ import java.util.ArrayList;
 // run: java -cp lib/gson-2.15.0.jar src/Main.java
 
 public void main() {
+    ArrayList<String> triggers = load();  // loading triggers
+
     HttpClient client = HttpClient.newHttpClient();
 
     HttpRequest request = HttpRequest.newBuilder()
@@ -66,18 +68,26 @@ public void main() {
                     
                     JsonObject list = JsonParser.parseString(ingList.body()).getAsJsonObject();
                     if (list.get("Ingredients") == null) {
-                        IO.println("Null");
+                        if (identify(triggers, name).size() == 0) {
+                            IO.println(name + ": INGREDIENTS NOT KNOWN");
+                        } else {
+                            IO.println(name + ": NOT SAFE");
+                        }
                         continue;
                     }
                     String ingredients = list.get("Ingredients").getAsString();
-                    IO.println(ingredients);
+                    ArrayList<String> verdict = identify(triggers, ingredients);
+                    if (verdict.size() > 0) {
+                        IO.println(String.format("%s: NOT SAFE -> %s", name, String.join(",", verdict)));
+                    } else {
+                        IO.println(name + ": SAFE");
+                    }
+
                 }
             }
         }
         
     }
-    ArrayList<String> triggers = load();
-    IO.println(triggers.size());
 }
 
 public ArrayList<String> load() {
@@ -93,4 +103,16 @@ public ArrayList<String> load() {
         System.exit(1);
     }
     return temp;
+}
+
+public ArrayList<String> identify(ArrayList<String> triggers, String ingredients) {
+    String ingLower = ingredients.toLowerCase();
+    ArrayList<String> identified = new ArrayList<>();
+    for (String t : triggers) {
+        Pattern p = Pattern.compile("\\b" + t);
+        if (p.matcher(ingLower).find()) {
+            identified.add(t);
+        }
+    }
+    return identified;
 }
