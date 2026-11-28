@@ -5,16 +5,30 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
+import java.time.*;
 
 // run: java -cp lib/gson-2.15.0.jar src/Main.java
 
-public void main() {
+public void main(String args[]) {
+    if (args.length != 2) {
+        IO.println("Usage: java -cp lib/gson-2.15.0.jar src/Main.java [court] [date]");
+        return;
+    }
+    try {
+        LocalDate.parse(args[1]);
+    } catch (DateTimeParseException e) {
+        IO.println("Date not valid. Use YYYY-MM-DD.");
+        return;
+    }
+    String court = args[0].substring(0, 1).toUpperCase() + args[0].substring(1).toLowerCase();
+    String date = args[1];
+
     ArrayList<String> triggers = load();  // loading triggers
 
     HttpClient client = HttpClient.newHttpClient();
 
     HttpRequest request = HttpRequest.newBuilder()
-        .uri(URI.create("https://api.hfs.purdue.edu/menus/v2/locations/Earhart/2026-11-16"))
+        .uri(URI.create(String.format("https://api.hfs.purdue.edu/menus/v2/locations/%s/%s", court, date)))
         .GET()
         .build();
 
@@ -31,6 +45,8 @@ public void main() {
         IO.println("Status code: " + response.statusCode());
         return;
     }
+
+    IO.println(court + " " + date);
     
     JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
     JsonArray meals = root.getAsJsonArray("Meals");
