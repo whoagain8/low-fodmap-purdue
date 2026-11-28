@@ -30,7 +30,7 @@ public void main(String args[]) {
             try {
                 result = b.brain(court.getText(), date.getText());
             } catch (MenuException me) {
-                area.setText(me.getMessage());
+                area.append(me.getMessage());
             }
             
             for (Item i : result) {

@@ -57,7 +57,7 @@ public class Brain {
             JsonObject meal = m.getAsJsonObject();
             String mealName = meal.get("Name").getAsString();
             if (meal.get("Status").getAsString().equals("Closed")) {
-                IO.println(mealName + ": CLOSED");
+                throw new MenuException(mealName + ": CLOSED");
                 continue;
             } else {
                 JsonArray stations = meal.getAsJsonArray("Stations");
@@ -117,7 +117,7 @@ public class Brain {
                 temp.add(read);
             }
         } catch (IOException e) {
-            IO.println("CAUTION! triggers.txt not found");
+            throw new MenuException("CAUTION! triggers.txt not found");
             System.exit(1);
         }
         return temp;
