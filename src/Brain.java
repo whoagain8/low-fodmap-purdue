@@ -19,12 +19,12 @@ public class Brain {
         court = court.substring(0, 1).toUpperCase() + court.substring(1).toLowerCase();
         try {
             LocalDate.parse(date);
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException e) {  // checking if date is valid
             throw new MenuException("Date not valid. Use YYYY-MM-DD.");
         }
 
         ArrayList<Item> results = new ArrayList<>();
-        ArrayList<String> triggers = load();  // loading triggers
+        ArrayList<String> triggers = load();
 
         HttpClient client = HttpClient.newHttpClient();
 
@@ -38,7 +38,6 @@ public class Brain {
             response =
                 client.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (Exception e) {
-            IO.println("Unable to connect with API");
             throw new MenuException("Unable to connect with API");
         }
 
@@ -76,7 +75,7 @@ public class Brain {
                         HttpResponse<String> ingList = null;
                         try {
                             ingList =
-                                client.send(request1, HttpResponse.BodyHandlers.ofString());
+                                client.send(request1, HttpResponse.BodyHandlers.ofString());  // getting ingredients for each item
                         } catch (Exception e) {
                             throw new MenuException("Unable to connect with API");
                         }
@@ -126,7 +125,7 @@ public class Brain {
         String ingLower = ingredients.toLowerCase();
         ArrayList<String> identified = new ArrayList<>();
         for (String t : triggers) {
-            Pattern p = Pattern.compile("\\b" + t);
+            Pattern p = Pattern.compile("\\b" + t);  // matching with the actual word, not the pattern
             if (p.matcher(ingLower).find()) {
                 identified.add(t);
             }
