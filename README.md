@@ -85,6 +85,8 @@ Potato Gems: SAFE
 
 ## Demo
 
+https://github.com/whoagain8/low-fodmap-purdue
+
 ## Disclaimer
 
 This is a screening tool, not medical advice. It matches ingredient keywords and does not account for serving sizes, which also affect FODMAP content. Always check with dining court staff if you are unsure about an item.
