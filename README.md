@@ -85,7 +85,7 @@ Potato Gems: SAFE
 
 ## Demo
 
-https://github.com/whoagain8/low-fodmap-purdue
+https://youtu.be/9wpscIzwDAY
 
 ## Disclaimer
 
